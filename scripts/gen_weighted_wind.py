@@ -28,9 +28,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
     """
 
     station_url = 'https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt'
-    # weather historicals API https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation
-    # Data descriptions https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/readme.txt
-    # Data import and formatting with headers
     station_list = pd.read_fwf(station_url, header=None)
     station_list.columns = [
         'ID',
@@ -46,7 +43,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         index=['ID','LATITUDE','LONGITUDE'], 
         columns='DATA', 
         values='END_YEAR').reset_index()
-    #Filtering list to items of interest and available data in 2021
 
     station_list = station_list[
         (station_list['TMAX']==2021) & 
@@ -55,10 +51,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         (station_list['SNOW']==2021) & 
         (station_list['AWND']==2021) 
     ]
-
-
-    #station_list.to_csv('data/noaa/tmp_station_list.csv')
-
 
     station_list = station_list[[
         'ID', 
@@ -71,9 +63,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         'AWND',
     ]]
 
-    # Now we have a list of stations, need to find nearest
-    # to each power station
-
     station_gpd = gpd.GeoDataFrame(
         station_list, 
         geometry=gpd.points_from_xy(station_list.LONGITUDE, station_list.LATITUDE)
@@ -84,19 +73,15 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         geometry=gpd.points_from_xy(wind_plant_data.Longitude, wind_plant_data.Latitude)
     )
 
-    # Create a BallTree 
     tree = BallTree(station_gpd[['LONGITUDE', 'LATITUDE']].values, leaf_size=2)
 
-    # Query the BallTree on each feature
     plant_gpd['distance_nearest'], plant_gpd['index_nearest'] = tree.query(
-        plant_gpd[['Longitude', 'Latitude']].values, # The input array for the query
-        k=1, # The number of nearest neighbors
+        plant_gpd[['Longitude', 'Latitude']].values,
+        k=1,
     )
 
-    #Get actual IDs
     plant_gpd['ID_nearest'] = 0
     for index, row in plant_gpd.iterrows():
-        #print(station_gpd.iloc[row['index_nearest']].ID)
         plant_gpd.loc[index,'ID_nearest']= station_gpd.iloc[row['index_nearest']].ID
 
     return plant_gpd
@@ -124,17 +109,12 @@ def query_wind_stations(station_listing, start_date, end_date, required_data=[])
                         'endDate='+end_date+'&'+
                         'includeAttributes=0&'+
                         'format=json')
-        #print(station_query)
         response = requests.get(station_query)
-        #print(response)
         l_weather_df = pd.DataFrame(response.json())
-        #print(l_weather_df.shape)
         if station == station_listing[0]:
             weather_df = l_weather_df
         else:
             weather_df = pd.concat([weather_df,l_weather_df])
-
-        #break
         
     return weather_df
 
@@ -154,14 +134,12 @@ def weight_wind_data(power_plant_data, weather_df):
         right_on='ID_nearest'
     )
 
-    #calculate capacity weighted wind speed
     weather_df['gen_awnd'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['AWND'])
     weather_df['gen_tmax'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['TMAX'])
     weather_df['gen_tmin'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['TMIN'])
     weather_df['gen_prcp'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['PRCP'])
     weather_df['gen_snow'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['SNOW'])
 
-    #Sum calculated weighted variables
     weather_calc_df = weather_df[[
         'DATE',
         'eia_short_name',
@@ -172,14 +150,12 @@ def weight_wind_data(power_plant_data, weather_df):
         'gen_prcp',
         'gen_snow']].groupby(['DATE','eia_short_name']).sum().reset_index()
     weather_calc_df['DATE'] = pd.to_datetime(weather_calc_df['DATE'])
-    #Normalize by installed capacity p_cap
     weather_calc_df['Weighted_AWND'] = weather_calc_df['gen_awnd']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_TMAX'] = weather_calc_df['gen_tmax']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_TMIN'] = weather_calc_df['gen_tmin']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_PRCP'] = weather_calc_df['gen_prcp']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_SNOW'] = weather_calc_df['gen_snow']/weather_calc_df['Gen_MW']
- 
-    #Drop columns no longer needed
+
     weather_calc_df = weather_calc_df.drop(columns=[
         'gen_awnd',
         'gen_tmax',
@@ -189,14 +165,11 @@ def weight_wind_data(power_plant_data, weather_df):
         ])
     
     weather_calc_df = weather_calc_df.rename(columns={'Gen_MW':'Installed_MW'})
-    #weather_calc_df.to_csv('./data/noaa/wind_weighted_power.csv', index=False)
 
     return weather_calc_df
 
 if __name__ == '__main__':
     import argparse
-
-    #'./data/noaa/uscrn_combined.csv''
 
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -232,7 +205,6 @@ if __name__ == '__main__':
     if VERBOSE:
         duration = time.time() - start
         print('query_wind_stations total time: {:.2f} seconds'.format(duration), file=STAT_FILE, flush=True)
-    #print(weather_data)
     if VERBOSE:
         print('Begining weight_wind_data...', file=STAT_FILE, flush=True)
         start = time.time()

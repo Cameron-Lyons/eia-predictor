@@ -19,8 +19,6 @@ VERBOSE = False
 STAT_FILE = sys.stdout
 
 def sunlight_calculation(julian_day, latitude):
-    #https://www.esrl.noaa.gov/gmd/grad/solcalc/calcdetails.html
-
     julian_century =(julian_day-2451545)/36525
 
     geom_mean_anom_sun =  357.52911+julian_century*(
@@ -175,11 +173,8 @@ def weight_solar_data(power_plant_data, weather_df):
         'Gen_MW']
 
     for s_item in solar_weather_list:
-        #print(s_item)
         s_name = 'Weighted_'+s_item
-        #print(s_name)
         filter_list.append(s_name)
-        #print(weather_df['Gen_MW'],weather_df[s_item])
         weather_df[s_name] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df[s_item])
 
     weather_calc_df = weather_df[filter_list].groupby(
@@ -196,15 +191,12 @@ def weight_solar_data(power_plant_data, weather_df):
         weather_calc_df[s_item] = weather_calc_df[s_item]/weather_calc_df['Gen_MW']
 
     weather_calc_df = weather_calc_df.rename(columns={'Gen_MW':'Installed_MW'})
-    #weather_calc_df.to_csv('./data/noaa/solar_weighted_power.csv', index=False)
 
     return weather_calc_df
 
 
 if __name__ == '__main__':
     import argparse
-
-    #'./data/noaa/uscrn_combined.csv''
 
     parser = argparse.ArgumentParser()
     parser.add_argument(

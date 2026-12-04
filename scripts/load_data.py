@@ -202,8 +202,6 @@ def get_interconnect():
                 'EBA.{}-ALL.NG.{}.HL'.format(interconnects_short[i],data_names[j])
             ])
 
-    #print(search_list)
-
     return_df = pd.DataFrame(columns = ['interconnect_long', 'interconnect_short', 'data_type','datetime','generation'])
 
     for inter_data in search_list:
@@ -212,12 +210,10 @@ def get_interconnect():
             "?api_key=c99361b620bca82f26eac2b287432744"
             "&series_id={}"
         ).format(inter_data[3])
-        #print(doe_url)
         response = requests.get(eia_url)
         response_df = response.json()
         try:
             response_df = response_df['series'][0]['data']
-            #print(response_df[0])
             l_df = pd.DataFrame(response_df, 
                 columns=['datetime','generation']
             )
@@ -226,7 +222,6 @@ def get_interconnect():
             l_df['interconnect_short'] = inter_data[1]
             l_df['data_type'] = inter_data[2]
             return_df = return_df.append(l_df)
-            #return_df
         except Exception as e:
             print('No data for ',inter_data[3])
             print(e)
@@ -278,10 +273,6 @@ def make_uscrn_df(in_file):
     #np_data = np.frombuffer(l_read,dts)
     l_station = pd.read_fwf(io.StringIO(l_read), header=None)
     l_station.columns = header_list
-    #l_station.columns = header_list
-    #return_df = pd.concat([return_df,l_station])
-    
-    
     
     return l_station
 
@@ -324,7 +315,6 @@ def uscrn_ftp():
     with ftplib.FTP("ftp.ncei.noaa.gov") as ftp:
         ftp.login()
         ftp.cwd('/pub/data/uscrn/products/daily01')
-        #print()
 
         ftpwalk = FTPWalk(ftp)
         
@@ -335,9 +325,8 @@ def uscrn_ftp():
                 for l_file in i[2]:
                     sio = io.BytesIO()
                     retr_string = "RETR "+i[0]+'/'+l_file
-                    #print(retr_string)
                     resp = ftp.retrbinary(retr_string, lambda data: sio.write(data))
-                    sio.seek(0) # Go back to the start
+                    sio.seek(0)
                     l_df = make_uscrn_df(sio)
                     return_df = pd.concat([return_df,l_df])
                     
@@ -434,9 +423,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
     """
 
     station_url = 'https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/ghcnd-inventory.txt'
-    # weather historicals API https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation
-    # Data descriptions https://www1.ncdc.noaa.gov/pub/data/ghcn/daily/readme.txt
-    # Data import and formatting with headers
     station_list = pd.read_fwf(station_url, header=None)
     station_list.columns = [
         'ID',
@@ -452,7 +438,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         index=['ID','LATITUDE','LONGITUDE'], 
         columns='DATA', 
         values='END_YEAR').reset_index()
-    #Filtering list to items of interest and available data in 2021
 
     station_list = station_list[
         (station_list['TMAX']==2021) & 
@@ -475,9 +460,6 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         'AWND',
     ]]
 
-    # Now we have a list of stations, need to find nearest
-    # to each power station
-
     station_gpd = gpd.GeoDataFrame(
         station_list, 
         geometry=gpd.points_from_xy(station_list.LONGITUDE, station_list.LATITUDE)
@@ -488,19 +470,15 @@ def find_wind_stations(wind_plant_data, required_data=[]):
         geometry=gpd.points_from_xy(wind_plant_data.Longitude, wind_plant_data.Latitude)
     )
 
-    # Create a BallTree 
     tree = BallTree(station_gpd[['LONGITUDE', 'LATITUDE']].values, leaf_size=2)
 
-    # Query the BallTree on each feature
     plant_gpd['distance_nearest'], plant_gpd['index_nearest'] = tree.query(
-        plant_gpd[['Longitude', 'Latitude']].values, # The input array for the query
-        k=1, # The number of nearest neighbors
+        plant_gpd[['Longitude', 'Latitude']].values,
+        k=1,
     )
 
-    #Get actual IDs
     plant_gpd['ID_nearest'] = 0
     for index, row in plant_gpd.iterrows():
-        #print(station_gpd.iloc[row['index_nearest']].ID)
         plant_gpd.loc[index,'ID_nearest']= station_gpd.iloc[row['index_nearest']].ID
 
     return plant_gpd
@@ -530,19 +508,15 @@ def find_solar_stations(solar_plant_data):
         geometry=gpd.points_from_xy(solar_plant_data.Longitude, solar_plant_data.Latitude)
     )
 
-    # Create a BallTree 
     tree = BallTree(station_gpd[['LONGITUDE', 'LATITUDE']].values, leaf_size=2)
 
-    # Query the BallTree on each feature
     plant_gpd['distance_nearest'], plant_gpd['index_nearest'] = tree.query(
-        plant_gpd[['Longitude', 'Latitude']].values, # The input array for the query
-        k=1, # The number of nearest neighbors
+        plant_gpd[['Longitude', 'Latitude']].values,
+        k=1,
     )
 
-    #Get actual IDs
     plant_gpd['ID_nearest'] = 0
     for index, row in plant_gpd.iterrows():
-        #print(station_gpd.iloc[row['index_nearest']].ID)
         plant_gpd.loc[index,'ID_nearest']= station_gpd.iloc[row['index_nearest']].WBANNO
 
     unique_stations = plant_gpd['ID_nearest'].unique()
@@ -551,8 +525,6 @@ def find_solar_stations(solar_plant_data):
     return plant_gpd, weather_data
 
 def sunlight_calculation(julian_day, latitude):
-    #https://www.esrl.noaa.gov/gmd/grad/solcalc/calcdetails.html
-
     julian_century =(julian_day-2451545)/36525
 
     geom_mean_anom_sun =  357.52911+julian_century*(
@@ -639,17 +611,12 @@ def query_wind_stations(station_listing, start_date, end_date, required_data=[])
                         'endDate='+end_date+'&'+
                         'includeAttributes=0&'+
                         'format=json')
-        #print(station_query)
         response = requests.get(station_query)
-        #print(response)
         l_weather_df = pd.DataFrame(response.json())
-        #print(l_weather_df.shape)
         if station == station_listing[0]:
             weather_df = l_weather_df
         else:
             weather_df = pd.concat([weather_df,l_weather_df])
-
-        #break
         
     return weather_df
 
@@ -669,14 +636,12 @@ def weight_wind_data(power_plant_data, weather_df):
         right_on='ID_nearest'
     )
 
-    #calculate capacity weighted wind speed
     weather_df['gen_awnd'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['AWND'])
     weather_df['gen_tmax'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['TMAX'])
     weather_df['gen_tmin'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['TMIN'])
     weather_df['gen_prcp'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['PRCP'])
     weather_df['gen_snow'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['SNOW'])
 
-    #Sum calculated weighted variables
     weather_calc_df = weather_df[[
         'DATE',
         'eia_short_name',
@@ -687,14 +652,12 @@ def weight_wind_data(power_plant_data, weather_df):
         'gen_prcp',
         'gen_snow']].groupby(['DATE','eia_short_name']).sum().reset_index()
     weather_calc_df['DATE'] = pd.to_datetime(weather_calc_df['DATE'])
-    #Normalize by installed capacity p_cap
     weather_calc_df['Weighted_AWND'] = weather_calc_df['gen_awnd']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_TMAX'] = weather_calc_df['gen_tmax']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_TMIN'] = weather_calc_df['gen_tmin']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_PRCP'] = weather_calc_df['gen_prcp']/weather_calc_df['Gen_MW']
     weather_calc_df['Weighted_SNOW'] = weather_calc_df['gen_snow']/weather_calc_df['Gen_MW']
- 
-    #Drop columns no longer needed
+
     weather_calc_df = weather_calc_df.drop(columns=[
         'gen_awnd',
         'gen_tmax',
@@ -752,11 +715,8 @@ def weight_solar_data(power_plant_data, weather_df):
         'Gen_MW']
 
     for s_item in solar_weather_list:
-        #print(s_item)
         s_name = 'Weighted_'+s_item
-        #print(s_name)
         filter_list.append(s_name)
-        #print(weather_df['Gen_MW'],weather_df[s_item])
         weather_df[s_name] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df[s_item])
 
     weather_calc_df = weather_df[filter_list].groupby(

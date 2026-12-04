@@ -45,8 +45,5 @@ class FTPWalk:
         for name in dirs:
             path = ospath.join(path, name)
             yield from self.walk(path)
-            # In python2 use:
-            # for path, dirs, nondirs in self.walk(path):
-            #     yield path, dirs, nondirs
             self.connection.cwd('..')
             path = ospath.dirname(path)
