@@ -1,25 +1,24 @@
 ## Overview
 
-Pipeline setup to take data from NOAA and EIA for generation of a machine learning model.
-
+This pipeline prepares data from NOAA and EIA to train a machine learning model.
 
 ## Setup
 
-Process can be run through generation of final dataframes for machine learning by running the following command:
+The following command runs the pipeline and generates the final dataframes for machine learning:
 
   - `dvc repro`
 
-## Data Sources
+## Data sources
 
-Actual generation data by balancing authority from [EIA](https://www.eia.gov/opendata/).
+Actual generation data by balancing authority comes from [EIA](https://www.eia.gov/opendata/).
 
-Weather data for use with solar power taken from [USCRN](https://www.ncdc.noaa.gov/crn/qcdatasets.html).
+Weather data for solar power comes from [USCRN](https://www.ncdc.noaa.gov/crn/qcdatasets.html).
 
-Weather data for us with wind power taken from [NCEI](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation).
+Weather data for wind power comes from [NCEI](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation).
 
-Listing of power plants in the United States from [EIA](https://www.eia.gov/maps/map_data/PowerPlants_US_EIA.zip).
+The list of power plants in the United States comes from [EIA](https://www.eia.gov/maps/map_data/PowerPlants_US_EIA.zip).
 
-Mapping of balancing authorities from [HIFLD](https://opendata.arcgis.com/datasets/02602aecc68d4e0a90bf65e818155f60_0.zip)
+Balancing authority boundaries come from [HIFLD](https://opendata.arcgis.com/datasets/02602aecc68d4e0a90bf65e818155f60_0.zip).
 
-Mapping of the balacing authority names between EIA and HIFLD provided in data folder.
+`data/balancing_authority_reference.csv` maps balancing authority names between EIA and HIFLD.
 

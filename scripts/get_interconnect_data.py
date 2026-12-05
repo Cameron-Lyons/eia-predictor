@@ -10,7 +10,7 @@ STAT_FILE = sys.stdout
 
 def get_interconnect(out_csv):
     """
-    Function to import interconnect data from EIA and save to file
+    Imports interconnect data from EIA and saves it to a file.
     
     Returns: 0
     """

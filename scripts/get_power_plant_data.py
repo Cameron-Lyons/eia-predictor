@@ -76,7 +76,7 @@ if __name__ == '__main__':
 
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        'input_authority_ref', help='Reference between EIA and other (CSV)')
+        'input_authority_ref', help='Balancing authority names in EIA and HIFLD (CSV)')
     parser.add_argument(
         'output_solar_file', help='Solar power plant data (CSV)')
     parser.add_argument(

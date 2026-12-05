@@ -88,7 +88,7 @@ def find_solar_stations(solar_plant_data, uscrn_csv):
     Returns stations for solar power plants
     using data from 
     ftp://ftp.ncei.noaa.gov/pub/data/uscrn/products/daily01
-    More details on the dataset available from
+    The dataset documentation is at
     https://www.ncdc.noaa.gov/crn/qcdatasets.html
     """
 
