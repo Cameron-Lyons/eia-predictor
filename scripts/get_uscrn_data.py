@@ -11,8 +11,7 @@ STAT_FILE = sys.stdout
 
 def make_uscrn_df(in_file):
     """
-    Combines USCRN data into a single CSV for
-    ease of use later
+    Parses one fixed-width USCRN daily file into a DataFrame.
     """
     l_read = in_file.read()
     l_read = l_read.decode('utf-8')

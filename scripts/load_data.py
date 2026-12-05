@@ -42,7 +42,7 @@ STAT_FILE = sys.stdout
 
 def get_interconnect():
     """
-    Function to import interconnect data from EIA and save to file
+    Imports interconnect data from EIA and saves it to a file.
     
     Returns: 0
     """
@@ -232,8 +232,7 @@ def get_interconnect():
 
 def make_uscrn_df(in_file):
     """
-    Combines USCRN data into a single CSV for
-    ease of use later
+    Parses one fixed-width USCRN daily file into a DataFrame.
     """
     l_read = in_file.read()
     l_read = l_read.decode('utf-8')
@@ -488,7 +487,7 @@ def find_solar_stations(solar_plant_data):
     Returns stations for solar power plants
     using data from 
     ftp://ftp.ncei.noaa.gov/pub/data/uscrn/products/daily01
-    More details on the dataset available from
+    The dataset documentation is at
     https://www.ncdc.noaa.gov/crn/qcdatasets.html
     """
 
