@@ -11,9 +11,9 @@ from sklearn.metrics import r2_score
 torch.manual_seed(0)
 np.random.seed(0)
 
-forecast_days = 1  # num days ahead to forecast
-train_window = 30  # num days lstm use to predict next days generation
-test_data_date = 800 # num days in train set
+forecast_days = 1
+train_window = 30
+test_data_date = 800
 lstm_epochs = 25
 ff_epochs = 20
 
@@ -21,11 +21,11 @@ solar = pd.read_csv("final_solar.csv").drop(["interconnect_long",
                                              "interconnect_short",
                                              "data_type",
                                              "date"],
-                                             axis=1)  # drop redundant columns
+                                             axis=1)
 solar["LST_DATE"] = pd.to_datetime(solar["LST_DATE"])
 solar["LST_DATE"] = (solar["LST_DATE"] - solar["LST_DATE"].min()).dt.days
 avg_solar = solar.groupby("LST_DATE").mean()
-avg_solar = avg_solar.iloc[:-10]  # clean out very low values for recent dates
+avg_solar = avg_solar.iloc[:-10]
 
 train = avg_solar[avg_solar.index < test_data_date]
 test = avg_solar[avg_solar.index >= test_data_date]
@@ -60,9 +60,10 @@ def create_inout_sequences(input_data, tw):
 train_inout_seq = create_inout_sequences(y_train_normalized, train_window)
 
 def inv_trans(preds, n_features=train.shape[0], n_obs=train.shape[1]):
-    '''data for inverse transform must have same number of inputs as data it was fit too
-       adds dummy zeros to make it same shape and run inverse transform
-       brings data to normal scale for visualization'''
+    """
+    Inverse transform must have same number of inputs as data it was fit to.
+    Adds dummy zeros to match shape and run inverse transform.
+    """
     dummy = np.zeros((n_obs, n_features))
     data = np.concatenate([dummy, preds], axis=1)
     return scaler.inverse_transform(data)[:, -1]

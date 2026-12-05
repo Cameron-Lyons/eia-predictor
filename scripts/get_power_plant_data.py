@@ -74,8 +74,6 @@ def power_plant_data(authority_reference):
 if __name__ == '__main__':
     import argparse
 
-    #'./data/noaa/uscrn_combined.csv''
-
     parser = argparse.ArgumentParser()
     parser.add_argument(
         'input_authority_ref', help='Reference between EIA and other (CSV)')

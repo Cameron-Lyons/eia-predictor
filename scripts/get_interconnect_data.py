@@ -170,8 +170,6 @@ def get_interconnect(out_csv):
                 'EBA.{}-ALL.NG.{}.HL'.format(interconnects_short[i],data_names[j])
             ])
 
-    #print(search_list)
-
     return_df = pd.DataFrame(columns = ['interconnect_long', 'interconnect_short', 'data_type','datetime','generation'])
 
     i=0
@@ -186,12 +184,10 @@ def get_interconnect(out_csv):
             "?api_key=c99361b620bca82f26eac2b287432744"
             "&series_id={}"
         ).format(inter_data[3])
-        #print(doe_url)
         response = requests.get(eia_url)
         response_df = response.json()
         try:
             response_df = response_df['series'][0]['data']
-            #print(response_df[0])
             l_df = pd.DataFrame(response_df, 
                 columns=['datetime','generation']
             )
@@ -200,7 +196,6 @@ def get_interconnect(out_csv):
             l_df['interconnect_short'] = inter_data[1]
             l_df['data_type'] = inter_data[2]
             return_df = return_df.append(l_df)
-            #return_df
         except Exception as e:
             if VERBOSE:
                 print('No data for ',inter_data[3],e)
@@ -210,8 +205,6 @@ def get_interconnect(out_csv):
 
 if __name__ == '__main__':
     import argparse
-
-    #'./data/eia/esod_data.csv'
 
     parser = argparse.ArgumentParser()
     parser.add_argument(

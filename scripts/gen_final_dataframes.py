@@ -73,8 +73,6 @@ def join_datasets(solar_input,wind_input,inter_input):
 if __name__ == '__main__':
     import argparse
 
-    #'./data/noaa/uscrn_combined.csv''
-
     parser = argparse.ArgumentParser()
     parser.add_argument(
         'input_solar_file', help='Input weighted solar data (CSV)')

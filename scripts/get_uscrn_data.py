@@ -91,7 +91,6 @@ def uscrn_ftp(out_csv,years=['2018','2019','2020','2021']):
     with ftplib.FTP("ftp.ncei.noaa.gov") as ftp:
         ftp.login()
         ftp.cwd('/pub/data/uscrn/products/daily01')
-        #print()
 
         ftpwalk = FTPWalk(ftp)
         
@@ -104,9 +103,8 @@ def uscrn_ftp(out_csv,years=['2018','2019','2020','2021']):
                 for l_file in i[2]:
                     sio = io.BytesIO()
                     retr_string = "RETR "+i[0].replace("\\","/")+'/'+l_file
-                    #print(retr_string)
                     resp = ftp.retrbinary(retr_string, lambda data: sio.write(data))
-                    sio.seek(0) # Go back to the start
+                    sio.seek(0)
                     l_df = make_uscrn_df(sio)
                     return_df = pd.concat([return_df,l_df])
                     
@@ -133,8 +131,6 @@ def uscrn_ftp(out_csv,years=['2018','2019','2020','2021']):
 
 if __name__ == '__main__':
     import argparse
-
-    #'./data/noaa/uscrn_combined.csv''
 
     parser = argparse.ArgumentParser()
     parser.add_argument(
