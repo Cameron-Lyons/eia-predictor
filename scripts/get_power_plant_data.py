@@ -31,7 +31,7 @@ def power_plant_data(authority_reference):
 
     combined_shapefile = gpd.sjoin(plant_shapefile, control_shapefile, how="inner", op='intersects')
     
-    authority_df = pd.read_csv('data/balancing_authority_reference.csv')
+    authority_df = pd.read_csv(authority_reference)
 
     combined_shapefile = combined_shapefile.merge(
         authority_df,
