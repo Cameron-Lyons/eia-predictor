@@ -9,81 +9,58 @@ import time
 VERBOSE = False
 STAT_FILE = sys.stdout
 
+USCRN_HEADERS = [
+    'WBANNO',
+    'LST_DATE',
+    'CRX_VN',
+    'LONGITUDE',
+    'LATITUDE',
+    'T_DAILY_MAX',
+    'T_DAILY_MIN',
+    'T_DAILY_MEAN',
+    'T_DAILY_AVG',
+    'P_DAILY_CALC',
+    'SOLARAD_DAILY',
+    'SUR_TEMP_DAILY_TYPE',
+    'SUR_TEMP_DAILY_MAX',
+    'SUR_TEMP_DAILY_MIN',
+    'SUR_TEMP_DAILY_AVG',
+    'RH_DAILY_MAX',
+    'RH_DAILY_MIN',
+    'RH_DAILY_AVG',
+    'SOIL_MOISTURE_5_DAILY',
+    'SOIL_MOISTURE_10_DAILY',
+    'SOIL_MOISTURE_20_DAILY',
+    'SOIL_MOISTURE_50_DAILY',
+    'SOIL_MOISTURE_100_DAILY',
+    'SOIL_TEMP_5_DAILY',
+    'SOIL_TEMP_10_DAILY',
+    'SOIL_TEMP_20_DAILY',
+    'SOIL_TEMP_50_DAILY',
+    'SOIL_TEMP_100_DAILY',
+]
+
+SOIL_MOISTURE_COLS = [
+    'SOIL_MOISTURE_5_DAILY',
+    'SOIL_MOISTURE_10_DAILY',
+    'SOIL_MOISTURE_20_DAILY',
+    'SOIL_MOISTURE_50_DAILY',
+    'SOIL_MOISTURE_100_DAILY',
+]
+
+
 def make_uscrn_df(in_file):
     """
     Parses one fixed-width USCRN daily file into a DataFrame.
     """
-    l_read = in_file.read()
-    l_read = l_read.decode('utf-8')
-    header_list = [
-        'WBANNO',
-        'LST_DATE',
-        'CRX_VN',
-        'LONGITUDE',
-        'LATITUDE',
-        'T_DAILY_MAX',
-        'T_DAILY_MIN',
-        'T_DAILY_MEAN',
-        'T_DAILY_AVG',
-        'P_DAILY_CALC',
-        'SOLARAD_DAILY',
-        'SUR_TEMP_DAILY_TYPE',
-        'SUR_TEMP_DAILY_MAX',
-        'SUR_TEMP_DAILY_MIN',
-        'SUR_TEMP_DAILY_AVG',
-        'RH_DAILY_MAX',
-        'RH_DAILY_MIN',
-        'RH_DAILY_AVG',
-        'SOIL_MOISTURE_5_DAILY',
-        'SOIL_MOISTURE_10_DAILY',
-        'SOIL_MOISTURE_20_DAILY',
-        'SOIL_MOISTURE_50_DAILY',
-        'SOIL_MOISTURE_100_DAILY',
-        'SOIL_TEMP_5_DAILY',
-        'SOIL_TEMP_10_DAILY',
-        'SOIL_TEMP_20_DAILY',
-        'SOIL_TEMP_50_DAILY',
-        'SOIL_TEMP_100_DAILY',
-    ]
-
+    l_read = in_file.read().decode('utf-8')
     l_station = pd.read_fwf(io.StringIO(l_read), header=None)
-    l_station.columns = header_list
-    
+    l_station.columns = USCRN_HEADERS
     return l_station
 
-def uscrn_ftp(out_csv,years=['2018','2019','2020','2021']):
-    header_list = [
-        'WBANNO',
-        'LST_DATE',
-        'CRX_VN',
-        'LONGITUDE',
-        'LATITUDE',
-        'T_DAILY_MAX',
-        'T_DAILY_MIN',
-        'T_DAILY_MEAN',
-        'T_DAILY_AVG',
-        'P_DAILY_CALC',
-        'SOLARAD_DAILY',
-        'SUR_TEMP_DAILY_TYPE',
-        'SUR_TEMP_DAILY_MAX',
-        'SUR_TEMP_DAILY_MIN',
-        'SUR_TEMP_DAILY_AVG',
-        'RH_DAILY_MAX',
-        'RH_DAILY_MIN',
-        'RH_DAILY_AVG',
-        'SOIL_MOISTURE_5_DAILY',
-        'SOIL_MOISTURE_10_DAILY',
-        'SOIL_MOISTURE_20_DAILY',
-        'SOIL_MOISTURE_50_DAILY',
-        'SOIL_MOISTURE_100_DAILY',
-        'SOIL_TEMP_5_DAILY',
-        'SOIL_TEMP_10_DAILY',
-        'SOIL_TEMP_20_DAILY',
-        'SOIL_TEMP_50_DAILY',
-        'SOIL_TEMP_100_DAILY',
-    ]
 
-    return_df = pd.DataFrame(columns=header_list)
+def uscrn_ftp(out_csv,years=['2018','2019','2020','2021']):
+    return_df = pd.DataFrame(columns=USCRN_HEADERS)
 
     
 
@@ -102,26 +79,14 @@ def uscrn_ftp(out_csv,years=['2018','2019','2020','2021']):
                 for l_file in i[2]:
                     sio = io.BytesIO()
                     retr_string = "RETR "+i[0].replace("\\","/")+'/'+l_file
-                    resp = ftp.retrbinary(retr_string, lambda data: sio.write(data))
+                    ftp.retrbinary(retr_string, lambda data: sio.write(data))
                     sio.seek(0)
                     l_df = make_uscrn_df(sio)
                     return_df = pd.concat([return_df,l_df])
                     
     return_df['LST_DATE'] = pd.to_datetime(return_df['LST_DATE'], format='%Y%m%d')
     return_df = return_df.replace(-9999,np.nan)
-    return_df[[
-            'SOIL_MOISTURE_5_DAILY',
-            'SOIL_MOISTURE_10_DAILY',
-            'SOIL_MOISTURE_20_DAILY',
-            'SOIL_MOISTURE_50_DAILY',
-            'SOIL_MOISTURE_100_DAILY',
-        ]] = return_df[[
-            'SOIL_MOISTURE_5_DAILY',
-            'SOIL_MOISTURE_10_DAILY',
-            'SOIL_MOISTURE_20_DAILY',
-            'SOIL_MOISTURE_50_DAILY',
-            'SOIL_MOISTURE_100_DAILY',
-        ]].replace(-99,np.nan)
+    return_df[SOIL_MOISTURE_COLS] = return_df[SOIL_MOISTURE_COLS].replace(-99,np.nan)
         
     return_df.to_csv(out_csv, index=False)
     

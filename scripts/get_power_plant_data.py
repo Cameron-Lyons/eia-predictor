@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 import sys
 import time
 import geopandas as gpd
@@ -48,26 +47,19 @@ def power_plant_data(authority_reference):
         'eia_short_name'
     ]]
 
-    wind_shapefile = combined_shapefile[combined_shapefile['Wind_MW']>0]
-    wind_shapefile = wind_shapefile.rename(columns={'Wind_MW':'Gen_MW'})
-    wind_shapefile = wind_shapefile[[
-        'Plant_Code', 
-        'Latitude', 
+    output_cols = [
+        'Plant_Code',
+        'Latitude',
         'Longitude',
-        'Gen_MW', 
-        'eia_short_name'
-    ]]
-
-    solar_shapefile = combined_shapefile[combined_shapefile['Solar_MW']>0]
-    solar_shapefile = solar_shapefile.rename(columns={'Solar_MW':'Gen_MW'})
-    solar_shapefile = solar_shapefile[[
-        'Plant_Code', 
-        'Latitude', 
-        'Longitude',
-        'Gen_MW', 
-        'eia_short_name'
-    ]]
-
+        'Gen_MW',
+        'eia_short_name',
+    ]
+    wind_shapefile = combined_shapefile[combined_shapefile['Wind_MW'] > 0].rename(
+        columns={'Wind_MW': 'Gen_MW'}
+    )[output_cols]
+    solar_shapefile = combined_shapefile[combined_shapefile['Solar_MW'] > 0].rename(
+        columns={'Solar_MW': 'Gen_MW'}
+    )[output_cols]
 
     return wind_shapefile, solar_shapefile
 

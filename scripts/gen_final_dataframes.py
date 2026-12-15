@@ -22,7 +22,6 @@ def join_datasets(solar_input,wind_input,inter_input):
     if VERBOSE:
         print('Correcting datetime...', file=STAT_FILE, flush=True)
         
-    #inter_df['datetime'] = pd.to_datetime(inter_df['datetime'])
     solar_df['LST_DATE'] = pd.to_datetime(solar_df['LST_DATE'])
     wind_df['DATE'] = pd.to_datetime(wind_df['DATE'])
 

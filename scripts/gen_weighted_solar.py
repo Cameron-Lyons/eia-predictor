@@ -1,19 +1,9 @@
-from shapely.ops import nearest_points
 from sklearn.neighbors import BallTree
 import geopandas as gpd
 import pandas as pd
 import numpy as np
-import requests
 import sys
 import time
-
-WEATHER_VARS = [
-    'TMAX',
-    'TMIN',
-    'PRCP',
-    'SNOW',
-    'AWND'
-]
 
 VERBOSE = False
 STAT_FILE = sys.stdout
@@ -120,7 +110,6 @@ def find_solar_stations(solar_plant_data, uscrn_csv):
     #Get actual IDs
     plant_gpd['ID_nearest'] = 0
     for index, row in plant_gpd.iterrows():
-        #print(station_gpd.iloc[row['index_nearest']].ID)
         plant_gpd.loc[index,'ID_nearest']= station_gpd.iloc[row['index_nearest']].WBANNO
 
     unique_stations = plant_gpd['ID_nearest'].unique()
