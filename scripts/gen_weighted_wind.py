@@ -1,8 +1,6 @@
-from shapely.ops import nearest_points
 from sklearn.neighbors import BallTree
 import geopandas as gpd
 import pandas as pd
-import numpy as np
 import requests
 import sys
 import time
@@ -134,36 +132,23 @@ def weight_wind_data(power_plant_data, weather_df):
         right_on='ID_nearest'
     )
 
-    weather_df['gen_awnd'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['AWND'])
-    weather_df['gen_tmax'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['TMAX'])
-    weather_df['gen_tmin'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['TMIN'])
-    weather_df['gen_prcp'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['PRCP'])
-    weather_df['gen_snow'] = pd.to_numeric(weather_df['Gen_MW'])*pd.to_numeric(weather_df['SNOW'])
+    wind_cols = ['AWND', 'TMAX', 'TMIN', 'PRCP', 'SNOW']
+    gen_cols = [f'gen_{col.lower()}' for col in wind_cols]
+    gen_mw = pd.to_numeric(weather_df['Gen_MW'])
+    for col, gen_col in zip(wind_cols, gen_cols):
+        weather_df[gen_col] = gen_mw * pd.to_numeric(weather_df[col])
 
-    weather_calc_df = weather_df[[
-        'DATE',
-        'eia_short_name',
-        'Gen_MW',
-        'gen_awnd',
-        'gen_tmax',
-        'gen_tmin',
-        'gen_prcp',
-        'gen_snow']].groupby(['DATE','eia_short_name']).sum().reset_index()
+    weather_calc_df = (
+        weather_df[['DATE', 'eia_short_name', 'Gen_MW', *gen_cols]]
+        .groupby(['DATE', 'eia_short_name'])
+        .sum()
+        .reset_index()
+    )
     weather_calc_df['DATE'] = pd.to_datetime(weather_calc_df['DATE'])
-    weather_calc_df['Weighted_AWND'] = weather_calc_df['gen_awnd']/weather_calc_df['Gen_MW']
-    weather_calc_df['Weighted_TMAX'] = weather_calc_df['gen_tmax']/weather_calc_df['Gen_MW']
-    weather_calc_df['Weighted_TMIN'] = weather_calc_df['gen_tmin']/weather_calc_df['Gen_MW']
-    weather_calc_df['Weighted_PRCP'] = weather_calc_df['gen_prcp']/weather_calc_df['Gen_MW']
-    weather_calc_df['Weighted_SNOW'] = weather_calc_df['gen_snow']/weather_calc_df['Gen_MW']
+    for col, gen_col in zip(wind_cols, gen_cols):
+        weather_calc_df[f'Weighted_{col}'] = weather_calc_df[gen_col] / weather_calc_df['Gen_MW']
 
-    weather_calc_df = weather_calc_df.drop(columns=[
-        'gen_awnd',
-        'gen_tmax',
-        'gen_tmin',
-        'gen_prcp',
-        'gen_snow'
-        ])
-    
+    weather_calc_df = weather_calc_df.drop(columns=gen_cols)
     weather_calc_df = weather_calc_df.rename(columns={'Gen_MW':'Installed_MW'})
 
     return weather_calc_df
